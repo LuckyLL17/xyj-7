@@ -57,7 +57,12 @@ const App = {
         
         // 初始化家具库
         FurnitureLibrary.init();
-        
+
+        // 初始化分享模块（在 Three.js 场景初始化之前注入模态框 DOM）
+        if (window.ShareManager && typeof ShareManager.init === 'function') {
+            ShareManager.init();
+        }
+
         // 等待 Three.js 模块加载完成
         try {
             await window.waitForThreeModules(5000);
@@ -68,6 +73,11 @@ const App = {
         
         // 初始化Three.js场景
         ThreeScene.init();
+
+        // 如果当前页面是分享预览模式，等待 Three.js 场景初始化完成后加载分享状态
+        if (window.ShareManager && ShareManager.isPreviewMode) {
+            ShareManager.initPreviewMode();
+        }
         
         // 绑定户型图变化回调
         FloorplanEditor.onFloorplanChange = (floorplanData) => {
@@ -244,6 +254,15 @@ const App = {
         // 加载项目
         document.getElementById('load-project').addEventListener('click', () => {
             this.showLoadProjectModal();
+        });
+
+        // 打开分享模态框
+        document.getElementById('share-scene').addEventListener('click', () => {
+            if (window.ShareManager) {
+                ShareManager.openShareModal();
+            } else {
+                console.warn('ShareManager 未初始化');
+            }
         });
     },
     

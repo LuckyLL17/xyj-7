@@ -792,3 +792,194 @@ body {
         grid-template-columns: repeat(4, 1fr);
     }
 }
+
+/* 分享模态框样式 */
+.share-modal-content {
+    width: 520px;
+    max-width: 95%;
+    overflow: hidden;
+}
+
+.share-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #e0e0e0;
+    padding-bottom: 12px;
+    margin-bottom: 20px;
+}
+
+.share-modal-header h3 {
+    margin: 0;
+    font-size: 18px;
+    color: #2c3e50;
+}
+
+.share-close-btn {
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: #999;
+    width: 32px;
+    height: 32px;
+    line-height: 1;
+    border-radius: 50%;
+    transition: all 0.2s ease;
+}
+
+.share-close-btn:hover {
+    background-color: #f0f0f0;
+    color: #333;
+}
+
+.share-tip {
+    font-size: 13px;
+    color: #888;
+    margin-bottom: 18px;
+    line-height: 1.6;
+}
+
+.share-form-group {
+    margin-bottom: 18px;
+}
+
+.share-form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 500;
+    color: #555;
+    font-size: 13px;
+}
+
+.share-link-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.share-link-row input {
+    flex: 1;
+    min-width: 200px;
+    padding: 8px 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 12px;
+    color: #333;
+    background-color: #f8f9fa;
+}
+
+.share-link-row input:disabled {
+    background-color: #f5f5f5;
+    color: #aaa;
+}
+
+.share-copy-status {
+    margin-top: 8px;
+    font-size: 12px;
+    min-height: 18px;
+    transition: color 0.2s ease;
+}
+
+.share-copy-status-success {
+    color: #27ae60;
+}
+
+.share-copy-status-error {
+    color: #e74c3c;
+}
+
+.share-copy-status-info {
+    color: #888;
+}
+
+.share-qr-row {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 18px;
+}
+
+.share-qr-box,
+.share-thumb-box {
+    flex: 1;
+    background-color: #f8f9fa;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.share-qr-header,
+.share-thumb-header {
+    font-size: 13px;
+    font-weight: 500;
+    color: #555;
+    margin-bottom: 10px;
+}
+
+.share-qr-container,
+.share-thumb-container {
+    width: 180px;
+    height: 180px;
+    background-color: white;
+    border: 1px dashed #ddd;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+    overflow: hidden;
+}
+
+.share-thumb-container {
+    background-color: #f0f0f0;
+}
+
+.share-placeholder {
+    color: #aaa;
+    font-size: 12px;
+    text-align: center;
+    padding: 10px;
+}
+
+.share-thumb-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.share-thumb-info {
+    font-size: 12px;
+    color: #888;
+    margin-top: 6px;
+}
+
+.share-extra-actions {
+    border-top: 1px solid #e0e0e0;
+    padding-top: 12px;
+    text-align: center;
+}
+
+/* 分享按钮样式 */
+.btn-share {
+    background-color: #27ae60;
+    color: white;
+}
+
+.btn-share:hover {
+    background-color: #219653;
+}
+
+/* 预览页面模式下隐藏登录相关元素 */
+body.preview-mode #login-modal,
+body.preview-mode #register-modal,
+body.preview-mode .user-info {
+    display: none !important;
+}
+
+body.preview-mode .nav-controls {
+    justify-content: flex-end;
+}
