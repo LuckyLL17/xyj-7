@@ -116,7 +116,10 @@ const ShareManager = {
             const shareUrl = `${baseUrl}?share=${encodedState}`;
 
             document.getElementById('share-link-input').value = shareUrl;
-            this.generateQRCode(shareUrl);
+            
+            setTimeout(() => {
+                this.generateQRCode(shareUrl);
+            }, 100);
 
         } catch (error) {
             console.error('生成分享链接失败:', error);
@@ -210,8 +213,14 @@ const ShareManager = {
      */
     generateQRCode: function(text) {
         const container = document.getElementById('qr-code-container');
-        if (!container || typeof QRCode === 'undefined') {
-            console.warn('二维码生成库未加载');
+        if (!container) {
+            console.warn('二维码容器不存在');
+            return;
+        }
+
+        if (typeof QRCode === 'undefined') {
+            console.warn('二维码生成库未加载，使用备用方案');
+            this.renderFallbackQRCode(container, text);
             return;
         }
 
@@ -228,8 +237,38 @@ const ShareManager = {
             });
         } catch (error) {
             console.error('生成二维码失败:', error);
-            container.innerHTML = '<p style="color: #f44336;">二维码生成失败</p>';
+            this.renderFallbackQRCode(container, text);
         }
+    },
+
+    /**
+     * 渲染备用二维码（纯文本显示）
+     * @param {HTMLElement} container - 容器元素
+     * @param {string} text - 链接文本
+     */
+    renderFallbackQRCode: function(container, text) {
+        container.innerHTML = `
+            <div style="padding: 20px; text-align: center;">
+                <div style="width: 180px; height: 180px; margin: 0 auto; 
+                    background: linear-gradient(45deg, #f0f0f0 25%, transparent 25%), 
+                    linear-gradient(-45deg, #f0f0f0 25%, transparent 25%), 
+                    linear-gradient(45deg, transparent 75%, #f0f0f0 75%), 
+                    linear-gradient(-45deg, transparent 75%, #f0f0f0 75%);
+                    background-size: 20px 20px;
+                    background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+                    border-radius: 8px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    color: #999;
+                    font-size: 12px;">
+                    二维码
+                </div>
+                <p style="margin-top: 10px; font-size: 12px; color: #666;">
+                    请复制上方链接访问
+                </p>
+            </div>
+        `;
     },
 
     /**
