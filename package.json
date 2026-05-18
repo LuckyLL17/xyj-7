@@ -1,0 +1,21 @@
+{
+  "name": "3d-interior-design-tool",
+  "version": "1.0.0",
+  "description": "3D室内设计工具 - Three.js实现",
+  "main": "index.html",
+  "scripts": {
+    "dev": "python3 -m http.server 8080",
+    "start": "python3 -m http.server 8080"
+  },
+  "keywords": [
+    "threejs",
+    "3d",
+    "interior-design",
+    "webgl"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "three": "^0.160.0"
+  }
+}

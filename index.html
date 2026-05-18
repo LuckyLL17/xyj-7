@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D室内设计工具</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="node_modules/three/build/three.min.js"></script>
+    <script src="js/libs/OrbitControls.js"></script>
+</head>
+<body>
+    <!-- 登录模态框 -->
+    <div id="login-modal" class="modal active">
+        <div class="modal-content">
+            <h2>3D室内设计工具</h2>
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="username">用户名</label>
+                    <input type="text" id="username" name="username" placeholder="请输入用户名" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">密码</label>
+                    <input type="password" id="password" name="password" placeholder="请输入密码" required>
+                </div>
+                <button type="submit" class="btn btn-primary">登录</button>
+            </form>
+            <p class="register-link">还没有账号？<a href="#" id="show-register">注册</a></p>
+        </div>
+    </div>
+
+    <!-- 注册模态框 -->
+    <div id="register-modal" class="modal">
+        <div class="modal-content">
+            <h2>用户注册</h2>
+            <form id="register-form">
+                <div class="form-group">
+                    <label for="reg-username">用户名</label>
+                    <input type="text" id="reg-username" name="reg-username" placeholder="请输入用户名" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-email">邮箱</label>
+                    <input type="email" id="reg-email" name="reg-email" placeholder="请输入邮箱" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-password">密码</label>
+                    <input type="password" id="reg-password" name="reg-password" placeholder="请输入密码" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-confirm-password">确认密码</label>
+                    <input type="password" id="reg-confirm-password" name="reg-confirm-password" placeholder="请确认密码" required>
+                </div>
+                <button type="submit" class="btn btn-primary">注册</button>
+            </form>
+            <p class="register-link">已有账号？<a href="#" id="show-login">登录</a></p>
+        </div>
+    </div>
+
+    <!-- 主界面 -->
+    <div id="main-app" class="hidden">
+        <!-- 顶部导航栏 -->
+        <header class="header">
+            <div class="logo">3D室内设计</div>
+            <div class="nav-controls">
+                <button id="new-project" class="btn btn-small">新建项目</button>
+                <button id="save-project" class="btn btn-small">保存项目</button>
+                <button id="load-project" class="btn btn-small">加载项目</button>
+                <div class="user-info">
+                    <span id="current-user"></span>
+                    <button id="logout" class="btn btn-small">退出</button>
+                </div>
+            </div>
+        </header>
+
+        <div class="main-container">
+            <!-- 左侧面板 - 家具库 -->
+            <aside class="left-panel">
+                <div class="panel-header">
+                    <h3>家具库</h3>
+                    <button id="upload-model" class="btn btn-small">上传3D模型</button>
+                </div>
+                
+                <!-- 家具分类 -->
+                <div class="furniture-categories">
+                    <div class="category-item active" data-category="all">全部</div>
+                    <div class="category-item" data-category="living">客厅</div>
+                    <div class="category-item" data-category="bedroom">卧室</div>
+                    <div class="category-item" data-category="dining">餐厅</div>
+                    <div class="category-item" data-category="kitchen">厨房</div>
+                    <div class="category-item" data-category="bathroom">卫浴</div>
+                    <div class="category-item" data-category="office">书房</div>
+                    <div class="category-item" data-category="custom">自定义</div>
+                </div>
+
+                <!-- 家具列表 -->
+                <div class="furniture-list" id="furniture-list">
+                    <!-- 动态生成 -->
+                </div>
+            </aside>
+
+            <!-- 中间3D场景 -->
+            <main class="scene-container">
+                <canvas id="three-scene"></canvas>
+                
+                <!-- 场景控制工具栏 -->
+                <div class="scene-controls">
+                    <button id="view-front" class="control-btn" title="正视图">正</button>
+                    <button id="view-back" class="control-btn" title="后视图">后</button>
+                    <button id="view-left" class="control-btn" title="左视图">左</button>
+                    <button id="view-right" class="control-btn" title="右视图">右</button>
+                    <button id="view-top" class="control-btn" title="俯视图">俯</button>
+                    <button id="view-perspective" class="control-btn active" title="透视图">透</button>
+                    <div class="control-divider"></div>
+                    <button id="reset-view" class="control-btn" title="重置视图">重置</button>
+                </div>
+
+                <!-- 操作提示 -->
+                <div class="operation-hint">
+                    <p>操作提示：拖拽家具到场景中放置 | 选中家具后：WASD移动 | Q/E旋转 | 滚轮缩放</p>
+                </div>
+            </main>
+
+            <!-- 右侧面板 - 属性和户型图 -->
+            <aside class="right-panel">
+                <div class="panel-tabs">
+                    <button class="tab-btn active" data-tab="properties">属性</button>
+                    <button class="tab-btn" data-tab="floorplan">户型图</button>
+                    <button class="tab-btn" data-tab="materials">材质</button>
+                    <button class="tab-btn" data-tab="quote">报价单</button>
+                </div>
+
+                <!-- 属性面板 -->
+                <div id="properties-panel" class="panel-content active">
+                    <div class="empty-state">
+                        <p>选择家具查看属性</p>
+                    </div>
+                    <div id="furniture-properties" class="hidden">
+                        <h4 id="selected-furniture-name"></h4>
+                        <div class="property-group">
+                            <label>位置</label>
+                            <div class="property-value">
+                                <span>X: <input type="number" id="prop-x" step="0.1"></span>
+                                <span>Y: <input type="number" id="prop-y" step="0.1"></span>
+                                <span>Z: <input type="number" id="prop-z" step="0.1"></span>
+                            </div>
+                        </div>
+                        <div class="property-group">
+                            <label>旋转</label>
+                            <div class="property-value">
+                                <span>X: <input type="number" id="rot-x" step="5"></span>
+                                <span>Y: <input type="number" id="rot-y" step="5"></span>
+                                <span>Z: <input type="number" id="rot-z" step="5"></span>
+                            </div>
+                        </div>
+                        <div class="property-group">
+                            <label>缩放</label>
+                            <div class="property-value">
+                                <span>X: <input type="number" id="scale-x" step="0.1" min="0.1"></span>
+                                <span>Y: <input type="number" id="scale-y" step="0.1" min="0.1"></span>
+                                <span>Z: <input type="number" id="scale-z" step="0.1" min="0.1"></span>
+                            </div>
+                        </div>
+                        <button id="delete-selected" class="btn btn-danger">删除选中家具</button>
+                    </div>
+                </div>
+
+                <!-- 户型图面板 -->
+                <div id="floorplan-panel" class="panel-content">
+                    <div class="floorplan-controls">
+                        <button id="edit-floorplan" class="btn btn-primary">编辑户型</button>
+                        <button id="screenshot-floorplan" class="btn btn-success">截图保存</button>
+                    </div>
+                    <div class="floorplan-editor" id="floorplan-editor">
+                        <canvas id="floorplan-canvas" width="400" height="400"></canvas>
+                    </div>
+                    <div class="floorplan-tools" id="floorplan-tools">
+                        <div class="tool-group">
+                            <label>绘制工具</label>
+                            <button id="tool-wall" class="tool-btn active">墙</button>
+                            <button id="tool-door" class="tool-btn">门</button>
+                            <button id="tool-window" class="tool-btn">窗</button>
+                            <button id="tool-select" class="tool-btn">选择</button>
+                            <button id="tool-delete" class="tool-btn">删除</button>
+                        </div>
+                        <div class="tool-group">
+                            <label>墙参数</label>
+                            <div class="property-value">
+                                <span>厚度: <input type="number" id="wall-thickness" value="0.2" step="0.1"></span>
+                                <span>高度: <input type="number" id="wall-height" value="2.8" step="0.1"></span>
+                            </div>
+                        </div>
+                        <button id="generate-3d" class="btn btn-primary">生成3D户型</button>
+                    </div>
+                </div>
+
+                <!-- 材质面板 -->
+                <div id="materials-panel" class="panel-content">
+                    <div class="empty-state">
+                        <p>选择家具修改材质</p>
+                    </div>
+                    <div id="materials-editor" class="hidden">
+                        <h4>材质设置</h4>
+                        <div class="material-group">
+                            <label>颜色</label>
+                            <input type="color" id="material-color" value="#8b4513">
+                        </div>
+                        <div class="material-group">
+                            <label>预设材质</label>
+                            <div class="material-presets">
+                                <div class="preset-item" data-preset="wood" style="background: linear-gradient(135deg, #8B4513, #A0522D);"></div>
+                                <div class="preset-item" data-preset="white" style="background: #FFFFFF; border: 1px solid #ddd;"></div>
+                                <div class="preset-item" data-preset="black" style="background: #1a1a1a;"></div>
+                                <div class="preset-item" data-preset="gray" style="background: #808080;"></div>
+                                <div class="preset-item" data-preset="blue" style="background: #4169E1;"></div>
+                                <div class="preset-item" data-preset="red" style="background: #DC143C;"></div>
+                                <div class="preset-item" data-preset="green" style="background: #228B22;"></div>
+                                <div class="preset-item" data-preset="yellow" style="background: #FFD700;"></div>
+                                <div class="preset-item" data-preset="pink" style="background: #FFB6C1;"></div>
+                                <div class="preset-item" data-preset="purple" style="background: #800080;"></div>
+                                <div class="preset-item" data-preset="leather" style="background: linear-gradient(135deg, #8B4513, #654321);"></div>
+                                <div class="preset-item" data-preset="fabric" style="background: #708090;"></div>
+                            </div>
+                        </div>
+                        <div class="material-group">
+                            <label>粗糙度</label>
+                            <input type="range" id="material-roughness" min="0" max="1" step="0.01" value="0.5">
+                            <span id="roughness-value">0.5</span>
+                        </div>
+                        <div class="material-group">
+                            <label>金属度</label>
+                            <input type="range" id="material-metalness" min="0" max="1" step="0.01" value="0">
+                            <span id="metalness-value">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 报价单面板 -->
+                <div id="quote-panel" class="panel-content">
+                    <div class="quote-header">
+                        <h4>装修报价单</h4>
+                        <button id="export-quote" class="btn btn-primary">导出报价</button>
+                    </div>
+                    <div class="quote-summary">
+                        <div class="summary-item">
+                            <span>家具总价</span>
+                            <span id="total-furniture-price">¥0</span>
+                        </div>
+                        <div class="summary-item">
+                            <span>安装费用</span>
+                            <span id="installation-cost">¥0</span>
+                        </div>
+                        <div class="summary-item total">
+                            <span>总计</span>
+                            <span id="grand-total">¥0</span>
+                        </div>
+                    </div>
+                    <div class="quote-items" id="quote-items">
+                        <div class="empty-state">
+                            <p>暂无家具添加到场景</p>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <!-- 3D模型上传模态框 -->
+        <div id="upload-modal" class="modal">
+            <div class="modal-content">
+                <h3>上传自定义3D模型</h3>
+                <form id="upload-form">
+                    <div class="form-group">
+                        <label for="model-name">模型名称</label>
+                        <input type="text" id="model-name" placeholder="请输入模型名称" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="model-category">分类</label>
+                        <select id="model-category">
+                            <option value="living">客厅</option>
+                            <option value="bedroom">卧室</option>
+                            <option value="dining">餐厅</option>
+                            <option value="kitchen">厨房</option>
+                            <option value="bathroom">卫浴</option>
+                            <option value="office">书房</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="model-price">价格 (元)</label>
+                        <input type="number" id="model-price" placeholder="请输入价格" min="0" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="model-file">选择3D模型文件</label>
+                        <input type="file" id="model-file" accept=".glb,.gltf,.obj" required>
+                        <p class="file-hint">支持格式: .glb, .gltf, .obj</p>
+                    </div>
+                    <div class="form-buttons">
+                        <button type="button" id="cancel-upload" class="btn btn-secondary">取消</button>
+                        <button type="submit" class="btn btn-primary">上传</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- 项目保存/加载模态框 -->
+        <div id="project-modal" class="modal">
+            <div class="modal-content">
+                <h3 id="project-modal-title">保存项目</h3>
+                <div id="project-form-wrapper">
+                    <form id="save-project-form">
+                        <div class="form-group">
+                            <label for="project-name">项目名称</label>
+                            <input type="text" id="project-name" placeholder="请输入项目名称" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="project-description">项目描述</label>
+                            <textarea id="project-description" placeholder="请输入项目描述" rows="3"></textarea>
+                        </div>
+                        <div class="form-buttons">
+                            <button type="button" id="cancel-project" class="btn btn-secondary">取消</button>
+                            <button type="submit" class="btn btn-primary">保存</button>
+                        </div>
+                    </form>
+                </div>
+                <div id="project-list-wrapper" class="hidden">
+                    <div id="project-list">
+                        <!-- 动态生成项目列表 -->
+                    </div>
+                    <div class="form-buttons">
+                        <button type="button" id="cancel-load-project" class="btn btn-secondary">取消</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/mockapi.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/furniture-library.js"></script>
+    <script src="js/floorplan-editor.js"></script>
+    <script src="js/three-scene.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
