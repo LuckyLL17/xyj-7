@@ -64,6 +64,7 @@
                 <button id="new-project" class="btn btn-small">新建项目</button>
                 <button id="save-project" class="btn btn-small">保存项目</button>
                 <button id="load-project" class="btn btn-small">加载项目</button>
+                <button id="share-project" class="btn btn-small btn-success">分享</button>
                 <div class="user-info">
                     <span id="current-user"></span>
                     <button id="logout" class="btn btn-small">退出</button>
@@ -329,14 +330,62 @@
                 </div>
             </div>
         </div>
+
+        <!-- 分享模态框 -->
+        <div id="share-modal" class="modal">
+            <div class="modal-content share-modal-content">
+                <h3>分享设计</h3>
+                <p class="share-description">将您的3D空间设计生成分享链接，支持二维码扫一扫即可预览。</p>
+                
+                <div class="share-section">
+                    <label>分享链接</label>
+                    <div class="share-link-wrapper">
+                        <input type="text" id="share-link-input" readonly>
+                        <button id="copy-link-btn" class="btn btn-small btn-primary">复制链接</button>
+                    </div>
+                </div>
+
+                <div class="share-section">
+                    <label>二维码</label>
+                    <div class="qr-code-wrapper">
+                        <div id="qr-code-container"></div>
+                        <p class="qr-tip">使用手机扫描二维码即可查看3D效果</p>
+                    </div>
+                </div>
+
+                <div class="share-options">
+                    <label>分享选项</label>
+                    <div class="share-option-item">
+                        <input type="checkbox" id="include-camera" checked>
+                        <label for="include-camera">包含当前视角</label>
+                    </div>
+                    <div class="share-option-item">
+                        <input type="checkbox" id="expire-option">
+                        <label for="expire-option">链接有效期</label>
+                        <select id="expire-days" class="expire-select">
+                            <option value="7">7天</option>
+                            <option value="30">30天</option>
+                            <option value="0">永久有效</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-buttons">
+                    <button type="button" id="cancel-share" class="btn btn-secondary">关闭</button>
+                    <button type="button" id="generate-share-btn" class="btn btn-primary">生成分享</button>
+                </div>
+            </div>
+        </div>
     </div>
 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="js/mockapi.js"></script>
     <script src="js/storage.js"></script>
     <script src="js/auth.js"></script>
     <script src="js/furniture-library.js"></script>
     <script src="js/floorplan-editor.js"></script>
     <script src="js/three-scene.js"></script>
+    <script src="js/share.js"></script>
     <script src="js/app.js"></script>
 </body>
 </html>

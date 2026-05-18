@@ -15,14 +15,20 @@ const App = {
     },
     
     checkAuth: function() {
+        const hasShareParam = typeof ShareManager !== 'undefined' && ShareManager.hasShareParameter();
+        
+        if (hasShareParam) {
+            this.showMainApp();
+            this.initMainApp();
+            return;
+        }
+        
         const authResult = AuthManager.checkAuth();
         
         if (authResult.success) {
-            // 用户已登录，显示主应用
             this.showMainApp();
             this.initMainApp();
         } else {
-            // 用户未登录，显示登录界面
             this.showLoginModal();
         }
     },
@@ -58,6 +64,11 @@ const App = {
         // 初始化家具库
         FurnitureLibrary.init();
         
+        // 初始化分享管理器
+        if (typeof ShareManager !== 'undefined') {
+            ShareManager.init();
+        }
+        
         // 等待 Three.js 模块加载完成
         try {
             await window.waitForThreeModules(5000);
@@ -74,8 +85,19 @@ const App = {
             this.onFloorplanChange(floorplanData);
         };
         
-        // 创建默认房间
-        FloorplanEditor.createDefaultRoom();
+        // 检查是否有分享参数
+        if (typeof ShareManager !== 'undefined' && ShareManager.hasShareParameter()) {
+            const sceneState = await ShareManager.loadSharedScene();
+            if (sceneState) {
+                // 应用分享的场景状态
+                ShareManager.applySceneState(sceneState);
+                // 显示提示
+                this.showSharedSceneNotice();
+            }
+        } else {
+            // 创建默认房间
+            FloorplanEditor.createDefaultRoom();
+        }
     },
     
     bindAllEvents: function() {
@@ -708,6 +730,43 @@ const App = {
         if (ThreeScene && ThreeScene.loadFloorplanData) {
             ThreeScene.loadFloorplanData(floorplanData);
         }
+    },
+
+    /**
+     * 显示分享场景加载成功的提示
+     */
+    showSharedSceneNotice: function() {
+        const notice = document.createElement('div');
+        notice.className = 'shared-scene-notice';
+        notice.innerHTML = `
+            <div class="notice-content">
+                <p>🎉 您正在查看分享的3D设计</p>
+                <button class="btn btn-small btn-primary" id="close-notice">知道了</button>
+            </div>
+        `;
+        document.body.appendChild(notice);
+
+        setTimeout(() => {
+            notice.classList.add('show');
+        }, 100);
+
+        document.getElementById('close-notice').addEventListener('click', () => {
+            notice.classList.remove('show');
+            setTimeout(() => {
+                notice.remove();
+            }, 300);
+        });
+
+        setTimeout(() => {
+            if (notice.parentNode) {
+                notice.classList.remove('show');
+                setTimeout(() => {
+                    if (notice.parentNode) {
+                        notice.remove();
+                    }
+                }, 300);
+            }
+        }, 8000);
     }
 };
 
