@@ -792,3 +792,123 @@ body {
         grid-template-columns: repeat(4, 1fr);
     }
 }
+
+/* 分享模态框样式 */
+.share-modal-content {
+    max-width: 480px;
+}
+
+.share-section {
+    margin-bottom: 20px;
+}
+
+.share-section label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 500;
+    color: #555;
+    font-size: 14px;
+}
+
+.share-link-row {
+    display: flex;
+    gap: 8px;
+}
+
+.share-link-row input {
+    flex: 1;
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-size: 13px;
+    color: #333;
+    background-color: #f8f9fa;
+    min-width: 0;
+}
+
+.share-link-row input:focus {
+    outline: none;
+    border-color: #3498db;
+}
+
+.share-qrcode-wrapper {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 12px;
+    padding: 15px;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    border: 1px solid #e0e0e0;
+}
+
+.share-qrcode-wrapper img {
+    max-width: 200px;
+    max-height: 200px;
+}
+
+.share-tips {
+    background-color: #eef7ff;
+    border-radius: 8px;
+    padding: 12px 15px;
+    margin-top: 10px;
+    border: 1px solid #d0e7ff;
+}
+
+.share-tips p {
+    font-size: 13px;
+    color: #3498db;
+    margin: 0;
+}
+
+/* 预览横幅样式 */
+#preview-banner {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 2000;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    padding: 10px 20px;
+    box-shadow: 0 2px 15px rgba(102, 126, 234, 0.4);
+}
+
+.preview-banner-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.preview-banner-icon {
+    font-size: 20px;
+}
+
+.preview-banner-text {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+#preview-banner .btn {
+    font-size: 12px;
+    padding: 5px 12px;
+}
+
+#preview-banner .btn-primary {
+    background-color: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+#preview-banner .btn-primary:hover {
+    background-color: rgba(255, 255, 255, 0.35);
+}
+
+#preview-banner .btn-secondary {
+    background-color: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+#preview-banner .btn-secondary:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+}

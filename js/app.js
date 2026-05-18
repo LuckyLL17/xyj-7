@@ -5,8 +5,17 @@
 
 const App = {
     currentProjectId: null,
+    isPreviewMode: false,
     
     init: function() {
+        // 检查是否为分享预览模式
+        const shareState = ShareManager.checkShareParam();
+        if (shareState) {
+            this.isPreviewMode = true;
+            ShareManager.enterPreviewMode(shareState);
+            return;
+        }
+        
         // 检查认证状态
         this.checkAuth();
         
@@ -108,6 +117,9 @@ const App = {
         
         // 户型图事件
         this.bindFloorplanEvents();
+        
+        // 分享模块事件
+        ShareManager.init();
     },
     
     bindAuthEvents: function() {
