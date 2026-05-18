@@ -131,8 +131,9 @@ const ShareManager = {
      */
     encodeSceneState: function(sceneState) {
         const jsonString = JSON.stringify(sceneState);
-        const compressed = this.compressString(jsonString);
-        const base64 = btoa(unescape(encodeURIComponent(compressed)));
+        const utf8Bytes = unescape(encodeURIComponent(jsonString));
+        let base64 = btoa(utf8Bytes);
+        base64 = this.urlSafeBase64Encode(base64);
         return base64;
     },
 
@@ -143,14 +144,43 @@ const ShareManager = {
      */
     decodeSceneState: function(encodedState) {
         try {
-            const compressed = decodeURIComponent(escape(atob(encodedState)));
-            const jsonString = this.decompressString(compressed);
+            const base64 = this.urlSafeBase64Decode(encodedState);
+            const utf8Bytes = atob(base64);
+            const jsonString = decodeURIComponent(escape(utf8Bytes));
             const sceneState = JSON.parse(jsonString);
             return sceneState;
         } catch (error) {
             console.error('解码场景状态失败:', error);
             return null;
         }
+    },
+
+    /**
+     * 将标准Base64转换为URL安全的Base64
+     * @param {string} base64 - 标准Base64字符串
+     * @returns {string} URL安全的Base64字符串
+     */
+    urlSafeBase64Encode: function(base64) {
+        return base64
+            .replace(/\+/g, '-')
+            .replace(/\//g, '_')
+            .replace(/=+$/, '');
+    },
+
+    /**
+     * 将URL安全的Base64转换为标准Base64
+     * @param {string} urlSafeBase64 - URL安全的Base64字符串
+     * @returns {string} 标准Base64字符串
+     */
+    urlSafeBase64Decode: function(urlSafeBase64) {
+        let base64 = urlSafeBase64
+            .replace(/-/g, '+')
+            .replace(/_/g, '/');
+        
+        const paddingLength = (4 - (base64.length % 4)) % 4;
+        base64 += '='.repeat(paddingLength);
+        
+        return base64;
     },
 
     /**

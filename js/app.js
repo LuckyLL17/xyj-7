@@ -15,14 +15,20 @@ const App = {
     },
     
     checkAuth: function() {
+        const hasShareParam = typeof ShareManager !== 'undefined' && ShareManager.hasShareParameter();
+        
+        if (hasShareParam) {
+            this.showMainApp();
+            this.initMainApp();
+            return;
+        }
+        
         const authResult = AuthManager.checkAuth();
         
         if (authResult.success) {
-            // 用户已登录，显示主应用
             this.showMainApp();
             this.initMainApp();
         } else {
-            // 用户未登录，显示登录界面
             this.showLoginModal();
         }
     },
