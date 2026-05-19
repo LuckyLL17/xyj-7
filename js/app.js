@@ -13,6 +13,10 @@ const App = {
         if (shareState) {
             this.isPreviewMode = true;
             ShareManager.enterPreviewMode(shareState);
+            // 预览模式也需要绑定 UI 事件（视图控制、面板切换等）
+            this.bindAllEvents();
+            // 更新顶栏用户名为访客
+            document.getElementById('current-user').textContent = '预览访客';
             return;
         }
         
@@ -229,6 +233,11 @@ const App = {
         
         // 退出登录
         document.getElementById('logout').addEventListener('click', async () => {
+            // 预览模式下直接跳转到无参数的干净页面
+            if (this.isPreviewMode) {
+                window.location.href = window.location.href.split('?')[0].split('#')[0];
+                return;
+            }
             if (confirm('确定要退出登录吗？')) {
                 await AuthManager.logout();
                 this.showLoginModal();
