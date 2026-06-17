@@ -16,6 +16,7 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
+    "qrcode-generator": "^2.0.4",
     "three": "^0.160.0"
   }
 }

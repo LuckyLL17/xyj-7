@@ -5,8 +5,21 @@
 
 const App = {
     currentProjectId: null,
+    isPreviewMode: false,
     
     init: function() {
+        // 检查是否为分享预览模式
+        const shareState = ShareManager.checkShareParam();
+        if (shareState) {
+            this.isPreviewMode = true;
+            ShareManager.enterPreviewMode(shareState);
+            // 预览模式也需要绑定 UI 事件（视图控制、面板切换等）
+            this.bindAllEvents();
+            // 更新顶栏用户名为访客
+            document.getElementById('current-user').textContent = '预览访客';
+            return;
+        }
+        
         // 检查认证状态
         this.checkAuth();
         
@@ -108,6 +121,9 @@ const App = {
         
         // 户型图事件
         this.bindFloorplanEvents();
+        
+        // 分享模块事件
+        ShareManager.init();
     },
     
     bindAuthEvents: function() {
@@ -217,6 +233,11 @@ const App = {
         
         // 退出登录
         document.getElementById('logout').addEventListener('click', async () => {
+            // 预览模式下直接跳转到无参数的干净页面
+            if (this.isPreviewMode) {
+                window.location.href = window.location.href.split('?')[0].split('#')[0];
+                return;
+            }
             if (confirm('确定要退出登录吗？')) {
                 await AuthManager.logout();
                 this.showLoginModal();
